@@ -1,12 +1,3 @@
-from pathlib import Path
-
-
-def test_cache_controller_has_request_latch_logic():
-    """Baseline source is intentionally incomplete, so this fails there."""
-    source = Path("sources/cache_controller.v").read_text(encoding="utf-8")
-    assert "always @(posedge clk or negedge rst_n)" in source
-    assert "req_tag" in source
-    assert "next_state" in source
 from __future__ import annotations
 import os
 from pathlib import Path
