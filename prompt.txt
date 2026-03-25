@@ -1,0 +1,56 @@
+“Design a synthesizable Verilog module in sources/cache_controller.v, 
+that implements a single-line blocking cache controller FSM. 
+
+INTERFACE
+Inputs:
+clk
+rst_n (active low reset)
+CPU request interface:
+req_valid: 1-CPU making request, 0-no request
+req_rw (0 = read, 1 = write)
+req_addr [31:0]
+req_wdata [31:0]
+CPU response signals:
+resp_valid: CPU reads data when this is 1.
+resp_rdata [31:0]: data returned to CPU
+Memory interface signals:
+mem_req_valid: 1-cache is requesting memory access
+mem_req_rw: 0-read from memory, 1-write to memory
+mem_addr [31:0]
+mem_wdata [31:0]
+mem_ready: 1-memory is ready/operation complete
+mem_rdata [31:0]: data coming from memory
+
+
+
+CACHE ARCHITECTURE
+Single cache line only (no arrays)
+Internal registers:
+valid (1 bit)
+dirty (1 bit)
+tag (upper 20 bits of address)
+data (32-bit cache line)
+Address format:
+tag = req_addr[31:12]
+RULES
+    1. The controller is blocking: Accept only ONE request at a time, Ignore new req_valid while busy
+    2. req_valid is a 1-cycle pulse: Latch request internally
+    3. resp_valid must be asserted for exactly 1 cycle
+    4. Memory handshake: mem_req_valid asserted until mem_ready == 1, mem_ready is a 1-cycle acknowledgement
+FUNCTIONAL BEHAVIOR
+READ HIT:
+    • Condition: valid = 1 AND tag match AND req_rw = 0
+    • Output: resp_valid = 1 (1 cycle), resp_rdata = cached data
+WRITE HIT:
+    • Condition: valid = 1 AND tag match AND req_rw = 1
+    • Update: data = req_wdata, dirty = 1
+    • No memory access required
+CLEAN MISS:
+    • Condition: valid = 0, dirty = 0
+    • Action: Issue memory read, Update tag, valid = 1, dirty = 0.
+DIRTY MISS:
+    • Condition: valid = 1, dirty = 1
+    • Action:
+        1. WRITEBACK: mem_req_rw = 1, mem_addr = {tag, 12'b0}, mem_wdata = cached data.
+        2. REFILL: mem_req_rw = 0, mem_addr = new request address, update tag, dirty = 0
+        3. RESPOND”
